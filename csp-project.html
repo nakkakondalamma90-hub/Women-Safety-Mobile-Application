@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AURA — Girls SOS Safety & Live Protection</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --primary: #d50000;
+    --primary-hover: #b20000;
+    --accent: #ff4081;
+    --bg-dark: #0f0f12;
+    --surface-dark: #1a1a24;
+    --surface-card: #242433;
+    --text-main: #ffffff;
+    --text-muted: #a0a0b0;
+    --border-color: #2e2e42;
+    --success: #25D366;
+    --warning: #ff9800;
+    --danger: #ff1744;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+#app-container {
+    width: 100%;
+    max-width: 440px;
+    height: 100vh;
+    max-height: 900px;
+    background: var(--surface-dark);
+    border-radius: 0px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (min-width: 480px) {
+    #app-container {
+        height: 92vh;
+        border-radius: 28px;
+        border: 1px solid var(--border-color);
+    }
+}
+
+#splash-screen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #1f0008, #0f0f12);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.6s ease, visibility 0.6s;
+}
+
+.splash-logo {
+    font-size: 64px;
+    color: var(--primary);
+    animation: pulseGlow 1.8s infinite alternate;
+}
+
+@keyframes pulseGlow {
+    0% { transform: scale(0.95); filter: drop-shadow(0 0 10px rgba(213, 0, 0, 0.4)); }
+    100% { transform: scale(1.08); filter: drop-shadow(0 0 25px rgba(213, 0, 0, 0.9)); }
+}
+
+.view {
+    display: none;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    overflow-y: auto;
+    padding: 20px;
+    padding-bottom: 90px;
+}
+
+.view.active {
+    display: flex;
+}
+
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background: var(--surface-dark);
+    border-bottom: 1px solid var(--border-color);
+    z-index: 10;
+}
+
+.app-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.user-profile-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--surface-card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+}
+
+.sos-wrapper {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    margin: 20px auto 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.sos-button {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #ff1744, #b20000);
+    border: none;
+    color: white;
+    font-size: 26px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 0 35px rgba(255, 23, 68, 0.6);
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.sos-button:active {
+    transform: scale(0.94);
+}
+
+.sos-pulse {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: rgba(255, 23, 68, 0.35);
+    animation: ringPulse 2s infinite;
+    z-index: 1;
+}
+
+@keyframes ringPulse {
+    0% { transform: scale(0.9); opacity: 0.9; }
+    100% { transform: scale(1.45); opacity: 0; }
+}
+
+.siren-live-badge {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--danger);
+    background: rgba(255,23,68,.12);
+    border: 1px solid var(--danger);
+    border-radius: 20px;
+    padding: 6px 12px;
+    margin: 0 auto 6px;
+    width: max-content;
+    animation: badgePulse 1.1s infinite;
+}
+.siren-live-badge.active { display: flex; }
+@keyframes badgePulse { 0%,100%{opacity:1;} 50%{opacity:.45;} }
+
+.grid-controls {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.btn-card {
+    background: var(--surface-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.btn-card i {
+    font-size: 22px;
+}
+
+.btn-card:hover {
+    background: #2a2a3d;
+}
+
+.btn-whatsapp { border-color: var(--success); color: var(--success); }
+.btn-siren { border-color: var(--warning); color: var(--warning); }
+.btn-fake-call { border-color: #9c27b0; color: #ba68c8; }
+.btn-voice { border-color: #00bcd4; color: #4dd0e1; }
+.btn-record { border-color: #64748b; color: #94a3b8; grid-column: span 2; flex-direction: row; justify-content: center; }
+
+.status-pill {
+    background: #1c232a;
+    border: 1px solid #2e3d49;
+    border-radius: 20px;
+    padding: 8px 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.status-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #888;
+}
+
+.status-indicator.active {
+    background: var(--success);
+    box-shadow: 0 0 8px var(--success);
+}
+
+.bottom-nav {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 70px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--surface-dark);
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 100;
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-muted);
+    font-size: 10px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.nav-item.active {
+    color: var(--primary);
+}
+
+.nav-item i {
+    font-size: 18px;
+}
+
+.tip-card {
+    background: var(--surface-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.tip-card i {
+    font-size: 20px;
+    color: var(--accent);
+    padding-top: 2px;
+}
+
+.tip-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.tip-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+.form-group {
+    margin-bottom: 15px;
+    text-align: left;
+}
+
+.form-group label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px;
+    background: var(--surface-card);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    color: var(--text-main);
+    font-size: 14px;
+    outline: none;
+}
+
+.btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: var(--primary);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-primary:active {
+    opacity: 0.9;
+}
+
+.btn-secondary {
+    width: 100%;
+    padding: 12px;
+    background: var(--surface-card);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 4px;
+}
+
+.guardian-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+    align-items: center;
+}
+
+.guardian-remove-btn {
+    background: var(--surface-card);
+    border: 1px solid var(--border-color);
+    color: var(--danger);
+    border-radius: 10px;
+    padding: 0 14px;
+    height: 44px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+#fake-call-overlay {
+    position: absolute;
+    inset: 0;
+    background: #000000;
+    z-index: 2000;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 60px 30px;
+    padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+    text-align: center;
+}
+
+#guardian-send-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(10,10,14,0.97);
+    z-index: 1900;
+    display: none;
+    flex-direction: column;
+    padding: 20px;
+    padding-top: calc(20px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+}
+
+.guardian-send-row {
+    background: var(--surface-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.guardian-send-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.guardian-send-actions a {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 17px;
+    color: white;
+}
+
+.guardian-sent-tag {
+    display: none;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--success);
+    margin-top: 2px;
+}
+.guardian-send-row.sent .guardian-sent-tag { display: block; }
+
+.helpline-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface-card);
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border-color);
+}
+</style>
+</head>
+<body>
+
+<div id="app-container">
+
+    <div id="splash-screen">
+        <i class="fa-solid fa-shield-halved splash-logo"></i>
+        <h1 style="margin-top:20px; font-weight:700; font-size:24px;">AURA SAFETY</h1>
+        <p style="color:var(--text-muted); font-size:13px; margin-top:6px;">Intelligent Protection & Tracking</p>
+    </div>
+
+    <div class="app-header">
+        <div class="app-title">
+            <i class="fa-solid fa-shield-cat"></i> AURA
+        </div>
+        <div class="user-profile-badge" onclick="switchView('view-profile')">
+            <i class="fa-solid fa-user" style="font-size:14px; color:var(--text-muted);"></i>
+        </div>
+    </div>
+
+    <!-- VIEW: Home Dashboard -->
+    <div id="view-dashboard" class="view active">
+
+        <div class="status-pill">
+            <span style="display:flex; align-items:center; gap:8px;">
+                <span class="status-indicator" id="gps-status-dot"></span>
+                <span id="gps-status-text">Locating GPS...</span>
+            </span>
+            <span id="voice-status-tag" style="color:var(--accent); font-size:11px;">Voice Off</span>
+        </div>
+
+        <div class="siren-live-badge" id="siren-live-badge"><i class="fa-solid fa-bell"></i> SIREN ACTIVE</div>
+
+        <div class="sos-wrapper">
+            <div class="sos-pulse"></div>
+            <button class="sos-button" onclick="executeFullSOS()">
+                <i class="fa-solid fa-hand-fist"></i>
+                <span>SOS</span>
+            </button>
+        </div>
+        <p style="text-align:center;font-size:11px;color:var(--text-muted);margin-bottom:6px;">Sounds siren & opens a one-tap alert for every guardian</p>
+
+        <div class="grid-controls">
+            <div class="btn-card btn-whatsapp" onclick="sendQuickWhatsApp()">
+                <i class="fa-brands fa-whatsapp"></i>
+                <span>Send WhatsApp</span>
+            </div>
+            <div class="btn-card btn-siren" onclick="toggleSiren()">
+                <i class="fa-solid fa-bell"></i>
+                <span id="siren-btn-text">Loud Siren</span>
+            </div>
+            <div class="btn-card btn-voice" onclick="toggleVoiceTrigger()">
+                <i class="fa-solid fa-microphone"></i>
+                <span id="voice-btn-text">Voice "Help"</span>
+            </div>
+            <div class="btn-card btn-fake-call" onclick="triggerFakeCall()">
+                <i class="fa-solid fa-phone-incoming"></i>
+                <span>Fake Call</span>
+            </div>
+            <div class="btn-card btn-record" onclick="triggerEvidenceRecording()">
+                <i class="fa-solid fa-video"></i>
+                <span id="record-btn-text">Auto-Record Video & Audio (15s)</span>
+            </div>
+        </div>
+
+        <div style="margin-top: 15px; background: linear-gradient(135deg, #242433, #1f1f2e); border: 1px solid var(--border-color); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;" onclick="switchView('view-tips')">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-lightbulb" style="color: var(--warning); font-size: 18px;"></i>
+                <div>
+                    <div style="font-size: 12px; font-weight: 700;">Safety Tip of the Day</div>
+                    <div style="font-size: 11px; color: var(--text-muted);">Trust your gut & stay aware in dark areas...</div>
+                </div>
+            </div>
+            <i class="fa-solid fa-chevron-right" style="font-size: 12px; color: var(--text-muted);"></i>
+        </div>
+
+    </div>
+
+    <!-- VIEW: Safe Navigation & Nearby -->
+    <div id="view-navigation" class="view">
+        <h2 style="font-size:18px; margin-bottom:10px;">Safe Navigation & Nearby</h2>
+        <p style="color:var(--text-muted); font-size:13px; margin-bottom:15px;">Jump straight to Google Maps for nearby help, or get directions to any address.</p>
+
+        <div class="grid-controls" style="margin-bottom:20px;">
+            <div class="btn-card" onclick="findNearbyPlaces('police')">
+                <i class="fa-solid fa-building-shield" style="color:#2196f3;"></i>
+                <span>Police Stations</span>
+            </div>
+            <div class="btn-card" onclick="findNearbyPlaces('hospital')">
+                <i class="fa-solid fa-hospital" style="color:#e91e63;"></i>
+                <span>Hospitals</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Navigate Safe Route</label>
+            <input type="text" id="route-destination" class="form-control" placeholder="Enter destination address...">
+        </div>
+        <button class="btn-primary" onclick="calculateSafeRoute()">
+            <i class="fa-solid fa-route"></i> Calculate Safe Route
+        </button>
+
+        <div id="places-list" style="margin-top:15px;"></div>
+    </div>
+
+    <!-- VIEW: Safety Tips -->
+    <div id="view-tips" class="view">
+        <h2 style="font-size:18px; margin-bottom:6px;">Safety Tips & Awareness</h2>
+        <p style="color:var(--text-muted); font-size:12px; margin-bottom:15px;">Practical advice and self-defense moves for personal safety.</p>
+
+        <div class="tip-card">
+            <i class="fa-solid fa-eye"></i>
+            <div>
+                <div class="tip-title">Situational Awareness</div>
+                <div class="tip-desc">Avoid looking down at your phone or wearing noise-canceling headphones while walking alone at night.</div>
+            </div>
+        </div>
+
+        <div class="tip-card">
+            <i class="fa-solid fa-person-burst"></i>
+            <div>
+                <div class="tip-title">Vulnerable Target Zones</div>
+                <div class="tip-desc">In an emergency self-defense situation, focus strikes on vulnerable areas: eyes, nose, throat, and groin.</div>
+            </div>
+        </div>
+
+        <div class="tip-card">
+            <i class="fa-solid fa-key"></i>
+            <div>
+                <div class="tip-title">Improvised Protection</div>
+                <div class="tip-desc">Hold your keys between your fingers or carry a sharp pen/umbrella when walking through dimly lit or deserted areas.</div>
+            </div>
+        </div>
+
+        <div class="tip-card">
+            <i class="fa-solid fa-car"></i>
+            <div>
+                <div class="tip-title">Rideshare & Transit Safety</div>
+                <div class="tip-desc">Always verify license plate numbers and driver details before entering any vehicle.</div>
+            </div>
+        </div>
+
+        <div class="tip-card">
+            <i class="fa-solid fa-bullhorn"></i>
+            <div>
+                <div class="tip-title">Yell "FIRE" Instead of "HELP"</div>
+                <div class="tip-desc">Studies show yelling "FIRE" attracts faster public and crowd response than yelling "HELP".</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW: Helplines -->
+    <div id="view-helplines" class="view">
+        <h2 style="font-size:18px; margin-bottom:15px;">Emergency Contacts & Guide</h2>
+
+        <div class="helpline-item">
+            <div>
+                <div style="font-weight:600;">All-in-One Emergency</div>
+                <div style="font-size:12px; color:var(--text-muted);">Police / Fire / Ambulance</div>
+            </div>
+            <a href="tel:112" style="color:var(--success); font-weight:700; text-decoration:none;"><i class="fa-solid fa-phone"></i> 112</a>
+        </div>
+
+        <div class="helpline-item">
+            <div>
+                <div style="font-weight:600;">Women Helpline</div>
+                <div style="font-size:12px; color:var(--text-muted);">National Response</div>
+            </div>
+            <a href="tel:1091" style="color:var(--success); font-weight:700; text-decoration:none;"><i class="fa-solid fa-phone"></i> 1091</a>
+        </div>
+
+        <div class="helpline-item">
+            <div>
+                <div style="font-weight:600;">Women in Distress</div>
+                <div style="font-size:12px; color:var(--text-muted);">Domestic abuse / harassment</div>
+            </div>
+            <a href="tel:181" style="color:var(--success); font-weight:700; text-decoration:none;"><i class="fa-solid fa-phone"></i> 181</a>
+        </div>
+
+        <div class="helpline-item">
+            <div>
+                <div style="font-weight:600;">Ambulance Services</div>
+                <div style="font-size:12px; color:var(--text-muted);">Medical Assistance</div>
+            </div>
+            <a href="tel:108" style="color:var(--success); font-weight:700; text-decoration:none;"><i class="fa-solid fa-phone"></i> 108</a>
+        </div>
+
+        <div class="helpline-item">
+            <div>
+                <div style="font-weight:600;">Child Helpline</div>
+                <div style="font-size:12px; color:var(--text-muted);">For girls under 18 in distress</div>
+            </div>
+            <a href="tel:1098" style="color:var(--success); font-weight:700; text-decoration:none;"><i class="fa-solid fa-phone"></i> 1098</a>
+        </div>
+
+        <div class="helpline-item">
+            <div>
+                <div style="font-weight:600;">Cyber Crime Helpline</div>
+                <div style="font-size:12px; color:var(--text-muted);">Online harassment, stalking, blackmail</div>
+            </div>
+            <a href="tel:1930" style="color:var(--success); font-weight:700; text-decoration:none;"><i class="fa-solid fa-phone"></i> 1930</a>
+        </div>
+
+        <div class="helpline-item">
+            <div>
+                <div style="font-weight:600;">National Commission for Women</div>
+                <div style="font-size:12px; color:var(--text-muted);">Complaints & legal guidance</div>
+            </div>
+            <a href="tel:+917827170170" style="color:var(--success); font-weight:700; text-decoration:none;"><i class="fa-solid fa-phone"></i> Call</a>
+        </div>
+    </div>
+
+    <!-- VIEW: Profile -->
+    <div id="view-profile" class="view">
+        <h2 style="font-size:18px; margin-bottom:15px;">User Profile & Guardian Settings</h2>
+
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="user-name" class="form-control" placeholder="Your Name">
+        </div>
+
+        <div class="form-group">
+            <label>Guardian Phone Numbers</label>
+            <div id="guardian-list"></div>
+            <button type="button" class="btn-secondary" onclick="addGuardianField()">
+                <i class="fa-solid fa-plus"></i> Add Another Guardian
+            </button>
+        </div>
+
+        <button class="btn-primary" onclick="saveProfileConfig()">Save Settings</button>
+    </div>
+
+    <div id="fake-call-overlay">
+        <div>
+            <div style="font-size:28px; font-weight:700;" id="fake-caller-id">Mom</div>
+            <div style="font-size:14px; color:var(--text-muted); margin-top:8px;">Incoming Call...</div>
+        </div>
+        <div style="font-size:72px; color:var(--accent);">
+            <i class="fa-solid fa-circle-user"></i>
+        </div>
+        <div style="display:flex; justify-content:space-around; width:100%;">
+            <div style="background:#22c55e; width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer;" onclick="endFakeCall()">
+                <i class="fa-solid fa-phone" style="font-size:24px;"></i>
+            </div>
+            <div style="background:#ef4444; width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer;" onclick="endFakeCall()">
+                <i class="fa-solid fa-phone-slash" style="font-size:24px;"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Guardian one-tap send overlay: replaces the old "fire and hope" auto-loop.
+         Many mobile browsers silently block every window.open() after the first
+         one in a single tap, so instead we show a real tappable link per guardian —
+         a genuine tap always works, regardless of popup blocking. -->
+    <div id="guardian-send-overlay">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <div style="font-size:17px; font-weight:700;"><i class="fa-solid fa-triangle-exclamation" style="color:var(--danger);"></i> Alert Guardians</div>
+            <div style="cursor:pointer; color:var(--text-muted); font-size:20px;" onclick="closeGuardianSendModal()"><i class="fa-solid fa-xmark"></i></div>
+        </div>
+        <p id="guardian-send-note" style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">Tap WhatsApp or SMS for <strong>each</strong> guardian below — sending doesn't happen automatically for more than one contact, so tap every row to make sure everyone gets alerted.</p>
+        <p id="guardian-send-updated" style="font-size:11px; color:var(--accent); margin-bottom:14px;"></p>
+        <div id="guardian-send-list"></div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" id="nav-dashboard" onclick="switchView('view-dashboard')">
+            <i class="fa-solid fa-shield"></i>
+            <span>SOS</span>
+        </div>
+        <div class="nav-item" id="nav-navigation" onclick="switchView('view-navigation')">
+            <i class="fa-solid fa-map-location-dot"></i>
+            <span>Safe Map</span>
+        </div>
+        <div class="nav-item" id="nav-tips" onclick="switchView('view-tips')">
+            <i class="fa-solid fa-lightbulb"></i>
+            <span>Safety Tips</span>
+        </div>
+        <div class="nav-item" id="nav-helplines" onclick="switchView('view-helplines')">
+            <i class="fa-solid fa-phone-volume"></i>
+            <span>Helplines</span>
+        </div>
+        <div class="nav-item" id="nav-profile" onclick="switchView('view-profile')">
+            <i class="fa-solid fa-gear"></i>
+            <span>Settings</span>
+        </div>
+    </div>
+
+</div>
+
+<script>
+/* Global Application State */
+let currentCoords = null;
+let sirenAudioCtx = null, sirenOscillator = null, sirenInterval = null, isSirenActive = false;
+let recognition = null, isVoiceActive = false;
+let guardianNumbers = [];
+
+window.addEventListener('load', () => {
+    setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        splash.style.opacity = '0';
+        setTimeout(() => splash.style.display = 'none', 600);
+    }, 1500);
+
+    startLocationWatch();
+    loadProfileConfig();
+    initVoiceRecognition();
+});
+
+function switchView(viewId) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById(viewId).classList.add('active');
+    const activeNav = document.getElementById('nav-' + viewId.replace('view-', ''));
+    if (activeNav) activeNav.classList.add('active');
+}
+
+/* Real-Time GPS Tracking */
+function startLocationWatch() {
+    if (!("geolocation" in navigator)) return;
+    navigator.geolocation.watchPosition(
+        (pos) => {
+            currentCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            document.getElementById('gps-status-dot').classList.add('active');
+            document.getElementById('gps-status-text').innerText = `GPS Active (${pos.coords.accuracy.toFixed(0)}m precision)`;
+        },
+        (err) => {
+            document.getElementById('gps-status-dot').classList.remove('active');
+            document.getElementById('gps-status-text').innerText = "GPS Error: " + err.message;
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+}
+
+/* Nearby police/hospital lookup — goes straight to Google Maps.
+   (A prior version called the Overpass API directly from the page; that kind of
+   cross-domain network request is blocked once this page is published, which is
+   why results never came back. Google Maps needs no such request and always works.) */
+function findNearbyPlaces(type) {
+    const label = type === 'police' ? 'police stations' : 'hospitals';
+    const listDiv = document.getElementById('places-list');
+
+    if (!currentCoords) {
+        listDiv.innerHTML = `<div style="font-size:13px; color:var(--text-muted); text-align:center; padding:15px;">Waiting for GPS location — please allow location access, then try again.</div>`;
+        return;
+    }
+
+    const url = `https://www.google.com/maps/search/${encodeURIComponent(label)}/@${currentCoords.lat},${currentCoords.lng},15z`;
+    listDiv.innerHTML = `
+        <div style="background:var(--surface-card); padding:14px; border-radius:10px; border:1px solid var(--border-color); text-align:center;">
+            <div style="font-size:13px; color:var(--text-muted); margin-bottom:8px;">Opening nearby ${label} in Google Maps…</div>
+            <a href="${url}" target="_blank" rel="noopener" style="color:var(--accent); font-weight:600; font-size:12px; text-decoration:none;">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> Open ${label} near me
+            </a>
+        </div>`;
+    window.open(url, '_blank');
+}
+
+function calculateSafeRoute() {
+    const destInput = document.getElementById('route-destination').value.trim();
+    if (!destInput) { alert("Please enter a valid destination address."); return; }
+    if (!currentCoords) { alert("Acquiring GPS location... Please ensure GPS permissions are enabled."); return; }
+    const googleNavUrl = `https://www.google.com/maps/dir/?api=1&origin=${currentCoords.lat},${currentCoords.lng}&destination=${encodeURIComponent(destInput)}`;
+    window.open(googleNavUrl, '_blank');
+}
+
+function getSavedGuardians() {
+    const saved = localStorage.getItem('aura_guardians');
+    if (!saved) return [];
+    try {
+        return JSON.parse(saved).map(n => n.trim()).filter(n => n.length > 0);
+    } catch (e) { return []; }
+}
+
+function buildEmergencyText() {
+    if (!currentCoords) return "EMERGENCY SOS! Please help me! (Still acquiring my exact GPS location — call me now.)";
+    const mapsUrl = `https://maps.google.com/?q=${currentCoords.lat},${currentCoords.lng}`;
+    return `EMERGENCY SOS! Please help me! Here is my live GPS location: ${mapsUrl}`;
+}
+
+let sosLiveInterval = null;
+const SOS_REFRESH_MS = 120000; // 2 minutes
+
+/* SOS: sounds the siren immediately, then opens the guardian tap-list so every
+   contact can be reached reliably (see note on the overlay in the HTML above).
+   The GPS link isn't a true "live location" (that's a WhatsApp-native feature no
+   webpage can trigger) — instead, while this panel stays open, it re-generates
+   the links with your current coordinates every 2 minutes so a fresh tap sends
+   an up-to-date pin rather than a stale one from when SOS was first pressed. */
+function executeFullSOS() {
+    if (!isSirenActive) toggleSiren();
+
+    const guardians = getSavedGuardians();
+    if (guardians.length === 0) {
+        alert("No guardian numbers saved yet. Please add at least one in Settings.");
+        switchView('view-profile');
+        return;
+    }
+
+    openGuardianSendModal();
+
+    if (sosLiveInterval) clearInterval(sosLiveInterval);
+    sosLiveInterval = setInterval(openGuardianSendModal, SOS_REFRESH_MS);
+}
+
+function sendQuickWhatsApp() {
+    const guardians = getSavedGuardians();
+    if (guardians.length === 0) {
+        alert("No guardian numbers saved yet. Please add at least one in Settings.");
+        switchView('view-profile');
+        return;
+    }
+    openGuardianSendModal();
+}
+
+/* wa.me links only work when given the FULL international number (country code +
+   number, digits only, no "+"). A plain 10-digit local number like "9876543210"
+   has no country code, so WhatsApp can't match it to a contact and the link fails
+   silently — this was why sending often didn't go through. This assumes an Indian
+   mobile number (10 digits, no country code) unless the guardian's number was
+   entered with a country code already. */
+function toWhatsAppNumber(phone) {
+    const trimmed = phone.trim();
+    const digits = trimmed.replace(/[^0-9]/g, '');
+    if (trimmed.startsWith('+')) return digits;
+    if (digits.length === 10) return '91' + digits;
+    if (digits.length === 11 && digits.startsWith('0')) return '91' + digits.slice(1);
+    return digits;
+}
+
+/* sms: and tel: links are more reliably routed by phones/carriers when given the
+   full international format (+91XXXXXXXXXX) rather than a bare local number. */
+function toE164(phone) {
+    return '+' + toWhatsAppNumber(phone);
+}
+
+function openGuardianSendModal() {
+    const guardians = getSavedGuardians();
+    const message = buildEmergencyText();
+    const text = encodeURIComponent(message);
+    const listDiv = document.getElementById('guardian-send-list');
+    listDiv.innerHTML = '';
+
+    guardians.forEach((phone, idx) => {
+        const cleaned = toE164(phone);
+        const waNumber = toWhatsAppNumber(phone);
+        const row = document.createElement('div');
+        row.className = 'guardian-send-row';
+        row.innerHTML = `
+            <div>
+                <div style="font-weight:700; font-size:14px;">Guardian ${idx + 1}</div>
+                <div style="font-size:12px; color:var(--text-muted);">${phone}</div>
+                <div class="guardian-sent-tag"><i class="fa-solid fa-check"></i> Alert opened</div>
+            </div>
+            <div class="guardian-send-actions">
+                <a href="https://wa.me/${waNumber}?text=${text}" target="_blank" rel="noopener" style="background:var(--success);" onclick="this.closest('.guardian-send-row').classList.add('sent')"><i class="fa-brands fa-whatsapp"></i></a>
+                <a href="sms:${cleaned}?body=${text}" style="background:#2196f3;" onclick="this.closest('.guardian-send-row').classList.add('sent')"><i class="fa-solid fa-comment-sms"></i></a>
+                <a href="tel:${cleaned}" style="background:var(--primary);"><i class="fa-solid fa-phone"></i></a>
+            </div>`;
+        listDiv.appendChild(row);
+    });
+
+    document.getElementById('guardian-send-overlay').style.display = 'flex';
+    const updatedTag = document.getElementById('guardian-send-updated');
+    if (updatedTag) {
+        const now = new Date();
+        const stamp = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        updatedTag.innerHTML = currentCoords
+            ? `<i class="fa-solid fa-location-crosshairs"></i> Location refreshed ${stamp} — links above always point here, not where SOS started`
+            : `<i class="fa-solid fa-triangle-exclamation"></i> Still waiting for GPS — links will use it as soon as it's available`;
+    }
+    // No auto-send here on purpose: opening WhatsApp automatically navigates
+    // this app away immediately on most phones (there's no real "new tab" inside
+    // an app view), which closed the list before a second guardian could be
+    // tapped. Every guardian now needs one explicit tap — that's what makes each
+    // send actually go through instead of only the first one working.
+}
+
+function closeGuardianSendModal() {
+    document.getElementById('guardian-send-overlay').style.display = 'none';
+    if (sosLiveInterval) { clearInterval(sosLiveInterval); sosLiveInterval = null; }
+}
+
+function toggleSiren() {
+    if (!isSirenActive) {
+        sirenAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        sirenOscillator = sirenAudioCtx.createOscillator();
+        sirenOscillator.type = 'sawtooth';
+        sirenOscillator.frequency.setValueAtTime(600, sirenAudioCtx.currentTime);
+        sirenOscillator.connect(sirenAudioCtx.destination);
+        sirenOscillator.start();
+
+        let rising = true;
+        sirenInterval = setInterval(() => {
+            if (sirenOscillator) {
+                let freq = sirenOscillator.frequency.value;
+                if (rising) { freq += 80; if (freq >= 1200) rising = false; }
+                else { freq -= 80; if (freq <= 500) rising = true; }
+                sirenOscillator.frequency.setValueAtTime(freq, sirenAudioCtx.currentTime);
+            }
+        }, 50);
+
+        isSirenActive = true;
+        document.getElementById('siren-btn-text').innerText = "Stop Siren";
+        document.getElementById('siren-live-badge').classList.add('active');
+    } else {
+        if (sirenOscillator) sirenOscillator.stop();
+        if (sirenInterval) clearInterval(sirenInterval);
+        isSirenActive = false;
+        document.getElementById('siren-btn-text').innerText = "Loud Siren";
+        document.getElementById('siren-live-badge').classList.remove('active');
+    }
+}
+
+function initVoiceRecognition() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return;
+    recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.lang = 'en-US';
+    recognition.onresult = (event) => {
+        const t = event.results[event.results.length - 1][0].transcript.trim().toLowerCase();
+        if (t.includes('help') || t.includes('emergency') || t.includes('save me')) executeFullSOS();
+    };
+    recognition.onerror = () => { isVoiceActive = false; updateVoiceUI(); };
+}
+
+function toggleVoiceTrigger() {
+    if (!recognition) { alert("Speech Recognition is not supported on this browser."); return; }
+    if (!isVoiceActive) { recognition.start(); isVoiceActive = true; }
+    else { recognition.stop(); isVoiceActive = false; }
+    updateVoiceUI();
+}
+
+function updateVoiceUI() {
+    const tag = document.getElementById('voice-status-tag');
+    const btnText = document.getElementById('voice-btn-text');
+    if (isVoiceActive) { tag.innerText = "Voice Listening"; tag.style.color = "var(--success)"; btnText.innerText = "Voice Active"; }
+    else { tag.innerText = "Voice Off"; tag.style.color = "var(--accent)"; btnText.innerText = "Voice 'Help'"; }
+}
+
+/* Auto-record 15s of video + audio evidence. */
+async function triggerEvidenceRecording() {
+    const btnText = document.getElementById('record-btn-text');
+    try {
+        let stream;
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: true });
+        } catch (e) {
+            stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        }
+
+        const candidates = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
+        const mimeType = candidates.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+        const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+
+        const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+        let chunks = [];
+        recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+            const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Aura_Evidence_${Date.now()}.${ext}`;
+            a.click();
+            stream.getTracks().forEach(t => t.stop());
+            btnText.innerText = "Auto-Record Video & Audio (15s)";
+            alert("Evidence captured and downloaded.");
+        };
+
+        recorder.start();
+        btnText.innerText = "Recording... 15s";
+        setTimeout(() => recorder.stop(), 15000);
+    } catch (err) {
+        alert("Camera/audio permission denied or unavailable: " + err.message);
+    }
+}
+
+function triggerFakeCall() {
+    document.getElementById('fake-call-overlay').style.display = 'flex';
+}
+function endFakeCall() {
+    document.getElementById('fake-call-overlay').style.display = 'none';
+}
+
+/* --- Guardian list management (multiple guardian numbers) --- */
+function renderGuardianFields() {
+    const listDiv = document.getElementById('guardian-list');
+    listDiv.innerHTML = '';
+    guardianNumbers.forEach((num, idx) => {
+        const row = document.createElement('div');
+        row.className = 'guardian-row';
+
+        const input = document.createElement('input');
+        input.type = 'tel';
+        input.className = 'form-control';
+        input.placeholder = '+91 9876543210';
+        input.value = num;
+        input.addEventListener('input', () => { guardianNumbers[idx] = input.value; });
+        row.appendChild(input);
+
+        if (guardianNumbers.length > 1) {
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'guardian-remove-btn';
+            removeBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+            removeBtn.onclick = () => { guardianNumbers.splice(idx, 1); renderGuardianFields(); };
+            row.appendChild(removeBtn);
+        }
+        listDiv.appendChild(row);
+    });
+}
+
+function addGuardianField() {
+    guardianNumbers.push('');
+    renderGuardianFields();
+}
+
+function saveProfileConfig() {
+    const name = document.getElementById('user-name').value;
+    localStorage.setItem('aura_user_name', name);
+
+    const cleaned = guardianNumbers.map(n => n.trim()).filter(n => n.length > 0);
+    localStorage.setItem('aura_guardians', JSON.stringify(cleaned));
+
+    guardianNumbers = cleaned.length ? cleaned : [''];
+    renderGuardianFields();
+    alert('Settings Saved Successfully!');
+}
+
+function loadProfileConfig() {
+    document.getElementById('user-name').value = localStorage.getItem('aura_user_name') || '';
+    const saved = getSavedGuardians();
+    guardianNumbers = saved.length ? saved : [''];
+    renderGuardianFields();
+}
+</script>
+</body></html>
